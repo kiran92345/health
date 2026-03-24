@@ -1,0 +1,116 @@
+{
+  "project_name": "AI Health Assistant",
+  "theme": "light",
+  "theme_archetype": "SWISS & HIGH-CONTRAST + THE PERFORMANCE PRO (Hybrid Medical)",
+  "typography": {
+    "headings": "Manrope",
+    "body": "IBM Plex Sans",
+    "mono": "IBM Plex Mono",
+    "rules": [
+      "Headings MUST use tracking-tight and leading-tight.",
+      "Never use Inter, Roboto, or Open Sans.",
+      "Numbers in the report (confidence score, days) MUST use IBM Plex Mono for clinical precision."
+    ]
+  },
+  "colors": {
+    "background": "#F8FAFC", 
+    "surface": "#FFFFFF",
+    "primary": {
+      "DEFAULT": "#0284C7",
+      "hover": "#0369A1",
+      "light": "#E0F2FE"
+    },
+    "text": {
+      "heading": "#0F172A",
+      "body": "#475569",
+      "muted": "#94A3B8"
+    },
+    "status": {
+      "green": "#10B981",
+      "orange": "#F59E0B",
+      "red": "#EF4444"
+    },
+    "rules": [
+      "Do NOT use pure black #000000. Use Slate-900 (#0F172A) for a clinical feel.",
+      "For medical alerts, use vibrant status colors with low-opacity backgrounds (e.g., bg-red-50 text-red-600) for contrast.",
+      "No teal in dashboards. Rely on clean Slate/Blue."
+    ]
+  },
+  "visual_enhancers": {
+    "shadows": "Ambient shadows: shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+    "borders": "1px solid border-slate-200 for cards, border-slate-300/50 dashed for drag-and-drop zones.",
+    "glassmorphism": "Use for the sticky top navigation and bottom mobile bars: bg-white/80 backdrop-blur-xl border-b border-slate-200/50.",
+    "buttons": "Pill-shaped (rounded-full) for primary actions. Sharp interaction animations (scale down on click)."
+  },
+  "layouts": {
+    "general": "Generous spacing. p-6 to p-12 for containers. Max-w-6xl for main content area to keep it readable.",
+    "home_page": "Top left profile button. Centered giant greeting 'Good Morning, [Name]'. Below it, the language selector. Then a massive, highly visible glassmorphic search bar with mic.",
+    "language_selector": "Flex container with a box border (border-slate-200, rounded-xl, p-2). Children are round icons (rounded-full) for English, Telugu, Hindi, Tamil. Active state gets a primary blue background via layoutId sliding.",
+    "bento_grid": "Use Mode B (High Density) for the Report View. grid-cols-1 md:grid-cols-3 gap-6. Report cards must have h-full to stretch.",
+    "drag_drop_zone": "A spacious 2-column layout (Major vs Minor symptoms). Dotted borders, light blue background on drag over."
+  },
+  "motion": {
+    "libraries": ["framer-motion", "lucide-react", "react-fast-marquee"],
+    "interactions": [
+      "Language Switcher: Pill shape with an animated framer-motion layoutId sliding background.",
+      "Mic Button: A pulsing ring animation using framer-motion when active/listening (scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5]).",
+      "AI Scanning: A medical scanner effect (The Tracing Beam). A glowing blue gradient line moving up and down across a skeletal/abstract body SVG or placeholder area while AI is fetching.",
+      "Page Transitions: Simple opacity + subtle Y-axis slide (20px)."
+    ]
+  },
+  "components_strategy": {
+    "ui_library": "shadcn/ui",
+    "specific_components": {
+      "search_bar": "Custom HTML/Tailwind. Large, centered, shadow-sm hover:shadow-md transition-shadow. Integrated glowing mic icon on the right.",
+      "language_selector": "Custom toggle group. Box border with rounded icons. Smooth switching animations.",
+      "drag_and_drop": "Use standard HTML5 drag-and-drop or a lightweight library for sorting symptoms. Dashboard pops up as a full-screen or large modal Dialog.",
+      "report_cards": "Shadcn Cards but heavily customized to be flat (shadow-none, 1px border).",
+      "confidence_score": "Custom circular SVG progress bar with animated stroke-dashoffset.",
+      "map": "Use react-leaflet with OpenStreetMap (no API key needed) to show nearest doctor based on dummy coordinates or browser geolocation.",
+      "scrolled_info": "react-fast-marquee for smooth, seamless scrolling of health website info at the bottom of the home page."
+    }
+  },
+  "image_urls": [
+    {
+      "url": "https://images.unsplash.com/photo-1758691461935-202e2ef6b69f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBjb25zdWx0aW5nJTIwcGF0aWVudHxlbnwwfHx8fDE3NzQzMzIzNDJ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Doctor talking to patient in an office",
+      "category": "profile_or_doctor_consultation_placeholder"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1697318694764-35d43b08a1bc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwyfHxoZWFsdGh5JTIwbGlmZXN0eWxlJTIwZm9vZHxlbnwwfHx8fDE3NzQzMzIzNDJ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Healthy lifestyle food bowl",
+      "category": "foods_to_eat_section"
+    },
+    {
+      "url": "https://images.pexels.com/photos/5622216/pexels-photo-5622216.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Woman promoting healthy eating",
+      "category": "precautions_or_health_tips"
+    }
+  ],
+  "accessibility": [
+    "All interactive elements MUST have data-testid (e.g., data-testid='mic-button', data-testid='language-english').",
+    "Contrast ratios must meet APCA standards. Blue-600 text on Slate-50 background.",
+    "Mic interaction must have visual (pulsing) and ARIA feedback."
+  ],
+  "instructions_to_main_agent": [
+    "Build the frontend using React JS.",
+    "Set up Tailwind CSS with the defined Slate/Blue palette.",
+    "Install framer-motion, lucide-react, react-fast-marquee, react-leaflet, leaflet.",
+    "Implement the UI in a modular way: Home, History, Profile pages.",
+    "Do NOT use 'Inter' font. Import Manrope and IBM Plex Sans via Google Fonts.",
+    "Implement a realistic 'Scanning' loading state using framer-motion while waiting for the Gemini API.",
+    "Integrate standard browser SpeechRecognition API for the mic input.",
+    "For the doctor map, use react-leaflet with OpenStreetMap tile layer.",
+    "The profile data should be stored in localStorage since there is no authentication."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. Avoid this.",
+    "Do not center align the whole App container (.App { text-align: center }).",
+    "Never use Emoji characters for icons. Use Lucide React.",
+    "Every interaction needs micro-animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "No teal green/blue in dashboards. Use Blue/Slate.",
+    "Do NOT use complete transparent backgrounds in headers/overlays.",
+    "Must use named exports for components, default exports for pages."
+  ]
+}
