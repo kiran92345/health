@@ -1,74 +1,80 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Utensils, XCircle, Shield, Clock, MapPin, ChevronLeft, ChevronRight, User } from "lucide-react";
+import { X, Utensils, XCircle, Shield, Clock, ChevronLeft, ChevronRight, User, AlertTriangle, TrendingUp } from "lucide-react";
 import { getTranslation } from "../utils/translations";
-import DoctorMap from "./DoctorMap";
+import HospitalRecommendation from "./HospitalRecommendation";
 
-const levelColors = {
-  green: { bg: "#C2FFD2", text: "#0A5C23", border: "#AEF4BF", dot: "#34C759", label: "Mild" },
-  orange: { bg: "#FFE8B0", text: "#7A3F00", border: "#FFD48F", dot: "#FF9F0A", label: "Moderate" },
-  red: { bg: "#FFD0D0", text: "#7A0000", border: "#FFC0C0", dot: "#FF375F", label: "Severe" },
+const SEVERITY_CONFIG = {
+  low:      { label: "Low Risk",      bg: "#C2FFD2", text: "#0A5C23", icon: "🟢" },
+  moderate: { label: "Moderate Risk", bg: "#FFE8B0", text: "#7A3F00", icon: "🟡" },
+  high:     { label: "High Risk",     bg: "#FFD0D0", text: "#7A0000", icon: "🔴" },
+};
+
+const LEVEL_CONFIG = {
+  green:  { bg: "#C2FFD2", text: "#0A5C23", dot: "#34C759", label: "Mild" },
+  orange: { bg: "#FFE8B0", text: "#7A3F00", dot: "#FF9F0A", label: "Moderate" },
+  red:    { bg: "#FFD0D0", text: "#7A0000", dot: "#FF375F", label: "Severe" },
 };
 
 const CircularScore = ({ score, level }) => {
-  const dotColors = { green: "#34C759", orange: "#FF9F0A", red: "#FF375F" };
-  const color = dotColors[level] || "#7C6FF7";
-  const r = 38;
-  const circ = 2 * Math.PI * r;
+  const colors = { green: "#34C759", orange: "#FF9F0A", red: "#FF375F" };
+  const color = colors[level] || "#7C6FF7";
+  const r = 38, circ = 2 * Math.PI * r;
   const offset = circ - (score / 100) * circ;
   return (
-    <svg width="90" height="90" viewBox="0 0 90 90">
-      <circle cx="45" cy="45" r={r} fill="none" stroke="#EDE8F5" strokeWidth="7" />
-      <motion.circle
-        cx="45" cy="45" r={r}
-        fill="none" stroke={color} strokeWidth="7"
+    <svg width="88" height="88" viewBox="0 0 88 88">
+      <circle cx="44" cy="44" r={r} fill="none" stroke="#EDE8F5" strokeWidth="7" />
+      <motion.circle cx="44" cy="44" r={r} fill="none" stroke={color} strokeWidth="7"
         strokeDasharray={circ} strokeLinecap="round"
-        className="progress-circle"
+        style={{ transformOrigin: "50% 50%", rotate: "-90deg" }}
         initial={{ strokeDashoffset: circ }}
         animate={{ strokeDashoffset: offset }}
-        transition={{ duration: 1.2, ease: "easeOut", delay: 0.3 }}
+        transition={{ duration: 1.2, ease: "easeOut", delay: 0.4 }}
       />
-      <text x="45" y="41" textAnchor="middle" fontSize="14" fontWeight="800" fill={color} fontFamily="IBM Plex Mono">{score}%</text>
-      <text x="45" y="54" textAnchor="middle" fontSize="7" fill="#8E8E93" fontFamily="IBM Plex Sans">CONFIDENCE</text>
+      <text x="44" y="40" textAnchor="middle" fontSize="14" fontWeight="800" fill={color} fontFamily="IBM Plex Mono">{score}%</text>
+      <text x="44" y="53" textAnchor="middle" fontSize="7" fill="#8E8E93" fontFamily="IBM Plex Sans">MATCH</text>
     </svg>
   );
 };
 
 const DiseaseCard = ({ disease, language }) => {
-  const t = (k) => getTranslation(language, k);
-  const level = disease.indication_level || "orange";
-  const c = levelColors[level] || levelColors.orange;
+  const t = k => getTranslation(language, k);
+  const lc = LEVEL_CONFIG[disease.indication_level] || LEVEL_CONFIG.orange;
+  const sv = SEVERITY_CONFIG[disease.severity || "moderate"];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-[24px] overflow-hidden shadow-sm"
-      data-testid="disease-card"
-    >
-      {/* Header band */}
-      <div className="flex items-center justify-between p-4" style={{ background: c.bg }}>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-2 h-2 rounded-full" style={{ background: c.dot }} />
-            <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: c.text }}>
-              {c.label} · Indication
+    <div className="bg-white rounded-[24px] overflow-hidden shadow-sm" data-testid="disease-card">
+      {/* Header */}
+      <div className="flex items-start justify-between p-4" style={{ background: lc.bg }}>
+        <div className="flex-1 min-w-0 pr-3">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: lc.dot }} />
+            <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: lc.text }}>
+              {lc.label} · Indication
             </span>
+            {sv && (
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: sv.bg, color: sv.text }}>
+                {sv.icon} {sv.label}
+              </span>
+            )}
           </div>
-          <h3
-            className="font-extrabold text-base leading-tight pr-4"
-            style={{ color: c.text, fontFamily: "Manrope" }}
-          >
+          <h3 className="font-extrabold text-base leading-tight" style={{ color: lc.text, fontFamily: "Manrope" }}>
             {disease.name}
           </h3>
+          {disease.specialist_type && (
+            <p className="text-xs mt-1 font-semibold" style={{ color: lc.text + "99" }}>
+              See: {disease.specialist_type}
+            </p>
+          )}
         </div>
-        <CircularScore score={disease.confidence_score || 75} level={level} />
+        <CircularScore score={disease.confidence_score || 72} level={disease.indication_level} />
       </div>
 
       <div className="p-4 space-y-3">
-        <p className="text-sm text-[#3C3C43] leading-relaxed">{disease.description}</p>
+        {/* Description */}
+        <p className="text-sm text-slate-600 leading-relaxed">{disease.description}</p>
 
-        {/* Foods grid */}
+        {/* Foods */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-[18px] p-3.5" style={{ background: "#C2FFD2" }}>
             <div className="flex items-center gap-1.5 mb-2">
@@ -85,7 +91,7 @@ const DiseaseCard = ({ disease, language }) => {
           </div>
           <div className="rounded-[18px] p-3.5" style={{ background: "#FFD0D0" }}>
             <div className="flex items-center gap-1.5 mb-2">
-              <XCircle size={12} className="text-red-600" />
+              <XCircle size={12} className="text-red-500" />
               <span className="text-xs font-extrabold text-red-700">{t("foods_avoid")}</span>
             </div>
             <ul className="space-y-1">
@@ -107,7 +113,7 @@ const DiseaseCard = ({ disease, language }) => {
           <ul className="space-y-1.5">
             {(disease.precautions || []).map((p, i) => (
               <li key={i} className="text-xs text-purple-900 flex items-start gap-1.5">
-                <span className="font-extrabold text-purple-400 flex-shrink-0">{i + 1}.</span>{p}
+                <span className="font-extrabold text-purple-400 flex-shrink-0 w-3">{i + 1}.</span>{p}
               </li>
             ))}
           </ul>
@@ -122,135 +128,138 @@ const DiseaseCard = ({ disease, language }) => {
           <p className="text-xs text-orange-900 leading-relaxed">{disease.when_to_consult_doctor}</p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
-export const HealthReport = ({ result, language, userName, onClose }) => {
-  const t = (k) => getTranslation(language, k);
+export const HealthReport = ({ result, language, userName, onNewAnalysis }) => {
+  const t = k => getTranslation(language, k);
   const diseases = result?.predicted_diseases || [];
   const [activeTab, setActiveTab] = useState(0);
-  const [showMap, setShowMap] = useState(false);
+  const overallSev = SEVERITY_CONFIG[result?.overall_severity || "low"];
 
   return (
     <motion.div
-      className="fixed inset-0 z-40 bg-[#F3EDF8] overflow-y-auto"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
       data-testid="health-report"
     >
-      {/* Sticky header */}
-      <div className="sticky top-0 z-10 bg-[#F3EDF8]/95 backdrop-blur-xl px-5 py-4 md:max-w-lg md:mx-auto">
-        <div className="flex items-center justify-between">
+      {/* Report header */}
+      <div className="bg-white rounded-[24px] p-4 shadow-sm mb-4">
+        <div className="flex items-start justify-between">
           <div>
-            <h2 className="font-extrabold text-[#1C1C1E] text-lg" style={{ fontFamily: "Manrope" }}>
-              {t("report_title")}
-            </h2>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <User size={11} className="text-[#8E8E93]" />
-              <p className="text-xs text-[#8E8E93]">{userName} · {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
+            <div className="flex items-center gap-2 mb-1">
+              <TrendingUp size={16} className="text-[#7C6FF7]" />
+              <h2 className="font-extrabold text-[#1C1C1E] text-base" style={{ fontFamily: "Manrope" }}>
+                {t("report_title")}
+              </h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <User size={11} className="text-slate-400" />
+              <p className="text-xs text-slate-500">{userName} · {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
             </div>
           </div>
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={onClose}
-            className="flex items-center gap-1.5 text-sm text-[#7C6FF7] font-bold bg-white px-4 py-2 rounded-full shadow-sm"
-            data-testid="close-report"
+          <div className="flex flex-col items-end gap-1">
+            {overallSev && (
+              <span className="text-xs font-extrabold px-3 py-1 rounded-full"
+                style={{ background: overallSev.bg, color: overallSev.text }}>
+                {overallSev.icon} {overallSev.label}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Analysis insights */}
+        {result?.analysis_insights && (
+          <div className="mt-3 p-3 rounded-[14px]" style={{ background: "#E8E4FF" }}>
+            <p className="text-xs text-purple-800 leading-relaxed">
+              <strong className="font-extrabold">AI Insight: </strong>{result.analysis_insights}
+            </p>
+          </div>
+        )}
+
+        {/* Corrected symptoms */}
+        {result?.corrected_symptoms?.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {result.corrected_symptoms.map((kw, i) => (
+              <span key={i} className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                style={{ background: "#E8E4FF", color: "#7C6FF7" }}>{kw}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Disease tabs */}
+      {diseases.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-3">
+          {diseases.map((d, i) => (
+            <motion.button key={i} whileTap={{ scale: 0.93 }}
+              onClick={() => setActiveTab(i)}
+              className="flex-shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition-all"
+              style={activeTab === i ? { background: "#1C1C1E", color: "#fff" } : { background: "#fff", color: "#3C3C43" }}
+              data-testid={`disease-tab-${i}`}
+            >
+              {i + 1}. {d.name?.split(" ").slice(0, 3).join(" ")}
+            </motion.button>
+          ))}
+        </div>
+      )}
+
+      {/* Active disease card */}
+      <AnimatePresence mode="wait">
+        {diseases[activeTab] && (
+          <motion.div key={activeTab}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.2 }}
+            className="mb-4"
           >
-            <X size={14} />
-            {t("new_analysis")}
+            <DiseaseCard disease={diseases[activeTab]} language={language} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Prev/Next */}
+      {diseases.length > 1 && (
+        <div className="flex items-center justify-between mb-4">
+          <motion.button whileTap={{ scale: 0.9 }}
+            onClick={() => setActiveTab(p => Math.max(0, p - 1))}
+            disabled={activeTab === 0}
+            className="flex items-center gap-1 px-4 py-2 bg-white rounded-full text-sm font-bold text-[#1C1C1E] disabled:opacity-40 shadow-sm"
+            data-testid="prev-disease">
+            <ChevronLeft size={14} /> Prev
+          </motion.button>
+          <span className="text-xs text-slate-400">{activeTab + 1} / {diseases.length}</span>
+          <motion.button whileTap={{ scale: 0.9 }}
+            onClick={() => setActiveTab(p => Math.min(diseases.length - 1, p + 1))}
+            disabled={activeTab === diseases.length - 1}
+            className="flex items-center gap-1 px-4 py-2 bg-white rounded-full text-sm font-bold text-[#1C1C1E] disabled:opacity-40 shadow-sm"
+            data-testid="next-disease">
+            Next <ChevronRight size={14} />
           </motion.button>
         </div>
-      </div>
+      )}
 
-      <div className="px-5 pb-32 md:pb-12 md:max-w-lg md:mx-auto space-y-4">
-        {/* Keywords */}
-        {result?.keywords?.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {result.keywords.map((kw, i) => (
-              <span key={i} className="text-xs font-semibold px-3 py-1 rounded-full" style={{ background: "#E8E4FF", color: "#7C6FF7" }}>{kw}</span>
-            ))}
-          </div>
-        )}
+      {/* Hospital Recommendation */}
+      {diseases[activeTab] && (
+        <div className="mb-4">
+          <HospitalRecommendation
+            diseaseName={diseases[activeTab].name}
+            specialistType={diseases[activeTab].specialist_type}
+          />
+        </div>
+      )}
 
-        {/* Disease tabs */}
-        {diseases.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {diseases.map((d, i) => (
-              <motion.button
-                key={i}
-                whileTap={{ scale: 0.93 }}
-                onClick={() => setActiveTab(i)}
-                className="flex-shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition-all"
-                style={activeTab === i
-                  ? { background: "#1C1C1E", color: "#FFFFFF" }
-                  : { background: "#FFFFFF", color: "#3C3C43" }
-                }
-                data-testid={`disease-tab-${i}`}
-              >
-                {i + 1}. {d.name?.split(" ").slice(0, 2).join(" ")}
-              </motion.button>
-            ))}
-          </div>
-        )}
-
-        {/* Active disease card */}
-        <AnimatePresence mode="wait">
-          {diseases[activeTab] && (
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.2 }}
-            >
-              <DiseaseCard disease={diseases[activeTab]} language={language} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Navigation */}
-        {diseases.length > 1 && (
-          <div className="flex items-center justify-between">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setActiveTab((p) => Math.max(0, p - 1))}
-              disabled={activeTab === 0}
-              className="flex items-center gap-1 px-4 py-2 bg-white rounded-full text-sm font-bold text-[#1C1C1E] disabled:opacity-40 shadow-sm"
-              data-testid="prev-disease"
-            >
-              <ChevronLeft size={15} /> Prev
-            </motion.button>
-            <span className="text-xs text-[#8E8E93] font-medium">{activeTab + 1} / {diseases.length}</span>
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setActiveTab((p) => Math.min(diseases.length - 1, p + 1))}
-              disabled={activeTab === diseases.length - 1}
-              className="flex items-center gap-1 px-4 py-2 bg-white rounded-full text-sm font-bold text-[#1C1C1E] disabled:opacity-40 shadow-sm"
-              data-testid="next-disease"
-            >
-              Next <ChevronRight size={15} />
-            </motion.button>
-          </div>
-        )}
-
-        {/* Find Doctor */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={() => setShowMap(true)}
-          className="w-full flex items-center justify-center gap-2.5 py-4 text-white font-extrabold rounded-[22px] shadow-lg"
-          style={{ background: "linear-gradient(135deg, #7C6FF7, #5B52E0)", fontFamily: "Manrope" }}
-          data-testid="find-doctor-btn"
-        >
-          <MapPin size={18} />
-          {t("find_doctor")}
-        </motion.button>
-      </div>
-
-      <AnimatePresence>
-        {showMap && <DoctorMap disease={diseases[activeTab]?.name || ""} onClose={() => setShowMap(false)} />}
-      </AnimatePresence>
+      {/* New Analysis */}
+      <motion.button whileTap={{ scale: 0.97 }} onClick={onNewAnalysis}
+        className="w-full flex items-center justify-center gap-2 py-4 text-white font-extrabold rounded-[22px] mb-4"
+        style={{ background: "linear-gradient(135deg, #7C6FF7, #5B52E0)", fontFamily: "Manrope",
+          boxShadow: "0 8px 28px rgba(124,111,247,0.38)" }}
+        data-testid="new-analysis-btn">
+        <X size={16} />
+        {t("new_analysis")}
+      </motion.button>
     </motion.div>
   );
 };
