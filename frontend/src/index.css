@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -8,9 +8,9 @@ body {
   margin: 0;
   font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #F8FAFC;
-  color: #475569;
+  background-color: #F3EDF8;
+  color: #1C1C1E;
+  min-height: 100vh;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -19,32 +19,28 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.15;
 }
 
-.font-mono-custom {
-  font-family: 'IBM Plex Mono', monospace;
-}
-
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 215 25% 27%;
+    --background: 280 30% 96%;
+    --foreground: 0 0% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 215 28% 17%;
+    --card-foreground: 0 0% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 215 28% 17%;
-    --primary: 199 89% 48%;
+    --popover-foreground: 0 0% 11%;
+    --primary: 258 84% 70%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 215 28% 27%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 57%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 215 28% 17%;
-    --destructive: 0 72% 51%;
+    --secondary: 280 20% 92%;
+    --secondary-foreground: 0 0% 11%;
+    --muted: 280 20% 92%;
+    --muted-foreground: 0 0% 44%;
+    --accent: 258 84% 70%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 199 89% 48%;
-    --radius: 0.75rem;
+    --border: 280 20% 88%;
+    --input: 280 20% 88%;
+    --ring: 258 84% 70%;
+    --radius: 1rem;
   }
 }
 
@@ -56,50 +52,52 @@ h1, h2, h3, h4, h5, h6 {
 /* Animations */
 @keyframes pulse-ring {
   0% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.25); opacity: 0; }
+  70% { transform: scale(1.4); opacity: 0; }
   100% { transform: scale(1); opacity: 0; }
 }
-
-@keyframes scan-beam {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
-
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
-.animate-fade-up { animation: fade-up 0.5s ease-out forwards; }
+.animate-fade-up { animation: fade-up 0.4s ease-out forwards; }
 .animate-float { animation: float 3s ease-in-out infinite; }
-
 .shimmer {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, #EDE8F5 25%, #E0D9F0 50%, #EDE8F5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
-/* Drag & Drop */
+/* Drag drop */
 .drag-over {
-  border-color: #0284C7 !important;
-  background-color: #E0F2FE !important;
+  border-color: #7C6FF7 !important;
+  background-color: #F0EEFF !important;
 }
+.symptom-chip { cursor: grab; user-select: none; }
+.symptom-chip:active { cursor: grabbing; }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #F1F5F9; }
-::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #C4B8D8; border-radius: 4px; }
 
-/* Leaflet map */
-.leaflet-container { border-radius: 12px; }
+/* Leaflet */
+.leaflet-container { border-radius: 20px; }
+
+/* Mic pulse */
+.mic-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: rgba(124, 111, 247, 0.35);
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}

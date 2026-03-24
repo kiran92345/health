@@ -1,11 +1,11 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Home, Clock, User, Activity } from "lucide-react";
+import { Home, LayoutGrid, BarChart2, User, Activity } from "lucide-react";
 import { motion } from "framer-motion";
 
 const navItems = [
   { path: "/", icon: Home, label: "Home" },
-  { path: "/history", icon: Clock, label: "History" },
+  { path: "/history", icon: BarChart2, label: "History" },
   { path: "/profile", icon: User, label: "Profile" },
 ];
 
@@ -13,12 +13,12 @@ export const Navigation = () => {
   return (
     <>
       {/* Desktop Top Nav */}
-      <nav className="top-nav hidden md:flex items-center justify-between px-8 py-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
-            <Activity size={16} className="text-white" />
+      <nav className="hidden md:flex items-center justify-between px-8 py-4 bg-white/80 backdrop-blur-xl border-b border-purple-100/50 sticky top-0 z-50">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#7C6FF7] to-[#5B52E0] flex items-center justify-center shadow-lg shadow-purple-200">
+            <Activity size={18} className="text-white" />
           </div>
-          <span className="font-bold text-slate-800" style={{ fontFamily: 'Manrope' }}>
+          <span className="font-extrabold text-[#1C1C1E] text-base" style={{ fontFamily: 'Manrope' }}>
             AI Health Assistant
           </span>
         </div>
@@ -27,16 +27,14 @@ export const Navigation = () => {
             <NavLink key={path} to={path}>
               {({ isActive }) => (
                 <motion.div
-                  whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-blue-600 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                  whileTap={{ scale: 0.93 }}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+                    isActive ? "bg-[#1C1C1E] text-white" : "text-slate-500 hover:bg-purple-50 hover:text-[#7C6FF7]"
                   }`}
                   data-testid={`nav-${label.toLowerCase()}`}
                 >
-                  <Icon size={16} />
-                  <span>{label}</span>
+                  <Icon size={15} />
+                  {label}
                 </motion.div>
               )}
             </NavLink>
@@ -44,22 +42,17 @@ export const Navigation = () => {
         </div>
       </nav>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="bottom-nav flex md:hidden items-center justify-around py-2 px-4">
+      {/* Mobile Floating Pill Nav */}
+      <nav className="pill-nav md:hidden" data-testid="mobile-pill-nav">
         {navItems.map(({ path, icon: Icon, label }) => (
           <NavLink key={path} to={path}>
             {({ isActive }) => (
               <motion.div
-                whileTap={{ scale: 0.85 }}
-                className="flex flex-col items-center gap-1 px-4 py-1"
+                whileTap={{ scale: 0.82 }}
+                className={`pill-nav-item ${isActive ? "active" : ""}`}
                 data-testid={`mobile-nav-${label.toLowerCase()}`}
               >
-                <div className={`p-2 rounded-xl transition-colors ${isActive ? "bg-blue-600" : "bg-transparent"}`}>
-                  <Icon size={20} className={isActive ? "text-white" : "text-slate-500"} />
-                </div>
-                <span className={`text-xs font-medium ${isActive ? "text-blue-600" : "text-slate-500"}`}>
-                  {label}
-                </span>
+                <Icon size={22} className={isActive ? "text-[#1C1C1E]" : "text-white/70"} />
               </motion.div>
             )}
           </NavLink>
